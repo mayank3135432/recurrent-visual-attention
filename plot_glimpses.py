@@ -27,7 +27,7 @@ def main(plot_dir, epoch):
 
     from ipdb import set_trace
 
-    set_trace()
+    #set_trace()
 
     glimpses = np.concatenate(glimpses)
 

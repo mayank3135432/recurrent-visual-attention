@@ -4,6 +4,9 @@ MNIST/
 logs/
 ckpt/
 .DS_Store
+data/affNIST
+data/affNIST.zip
+# AffNIST dataset - https://www.cs.toronto.edu/~tijmen/affNIST/32x/transformed/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

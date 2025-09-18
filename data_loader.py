@@ -1,10 +1,56 @@
 import numpy as np
+import os
+import torch
+from torchvision import datasets, transforms
+from torch.utils.data.sampler import SubsetRandomSampler
+import scipy.io as sio
+from torch.utils.data import Dataset
 from utils import plot_images
 
-import torch
-from torchvision import datasets
-from torchvision import transforms
-from torch.utils.data.sampler import SubsetRandomSampler
+
+class AffNIST(Dataset):
+    def __init__(self, path, transform=None):
+        super().__init__()
+        self.transform = transform
+
+        if os.path.isdir(path):  # e.g. training_batches/
+            self.files = sorted([os.path.join(path, f) for f in os.listdir(path) if f.endswith(".mat")])
+            self.use_batches = True
+            self.batch_idx = 0
+            self._load_batch(0)
+        else:  # e.g. train.mat
+            data = sio.loadmat(path)["affNISTdata"]
+            self.images = data["image"][0, 0].T.reshape(-1, 40, 40)
+            self.labels = data["label_int"][0, 0].flatten()
+            self.use_batches = False
+
+    def _load_batch(self, idx):
+        data = sio.loadmat(self.files[idx])["affNISTdata"]
+        self.images = data["image"][0, 0].T.reshape(-1, 40, 40)
+        self.labels = data["label_int"][0, 0].flatten()
+        self.batch_idx = idx
+
+    def __len__(self):
+        if self.use_batches:
+            return len(self.files) * self.images.shape[0]
+        return len(self.labels)
+
+    def __getitem__(self, idx):
+        if self.use_batches:
+            batch_size = self.images.shape[0]
+            batch_idx, in_batch_idx = divmod(idx, batch_size)
+            if batch_idx != self.batch_idx:
+                self._load_batch(batch_idx)
+            img = self.images[in_batch_idx]
+            label = int(self.labels[in_batch_idx])
+        else:
+            img = self.images[idx]
+            label = int(self.labels[idx])
+
+        if self.transform:
+            img = self.transform(img)
+
+        return img, label
 
 
 def get_train_valid_loader(
@@ -16,33 +62,21 @@ def get_train_valid_loader(
     show_sample=False,
     num_workers=4,
     pin_memory=False,
+    dataset_name="mnist",
 ):
-    """Train and validation data loaders.
-
-    If using CUDA, num_workers should be set to 1 and pin_memory to True.
-
-    Args:
-        data_dir: path directory to the dataset.
-        batch_size: how many samples per batch to load.
-        random_seed: fix seed for reproducibility.
-        valid_size: percentage split of the training set used for
-            the validation set. Should be a float in the range [0, 1].
-            In the paper, this number is set to 0.1.
-        shuffle: whether to shuffle the train/validation indices.
-        show_sample: plot 9x9 sample grid of the dataset.
-        num_workers: number of subprocesses to use when loading the dataset.
-        pin_memory: whether to copy tensors into CUDA pinned memory. Set it to
-            True if using GPU.
-    """
+    """Train and validation data loaders."""
     error_msg = "[!] valid_size should be in the range [0, 1]."
     assert (valid_size >= 0) and (valid_size <= 1), error_msg
 
-    # define transforms
-    normalize = transforms.Normalize((0.1307,), (0.3081,))
+    normalize = transforms.Normalize((0.5,), (0.5,))
     trans = transforms.Compose([transforms.ToTensor(), normalize])
 
-    # load dataset
-    dataset = datasets.MNIST(data_dir, train=True, download=True, transform=trans)
+    if dataset_name == "mnist":
+        dataset = datasets.MNIST(data_dir, train=True, download=True, transform=trans)
+    elif dataset_name == "affnist":
+        dataset = AffNIST(os.path.join(data_dir, "affNIST", "training_batches"), transform=trans)
+    else:
+        raise ValueError(f"Unknown dataset: {dataset_name}")
 
     num_train = len(dataset)
     indices = list(range(num_train))
@@ -73,7 +107,6 @@ def get_train_valid_loader(
         pin_memory=pin_memory,
     )
 
-    # visualize some images
     if show_sample:
         sample_loader = torch.utils.data.DataLoader(
             dataset,
@@ -91,24 +124,17 @@ def get_train_valid_loader(
     return (train_loader, valid_loader)
 
 
-def get_test_loader(data_dir, batch_size, num_workers=4, pin_memory=False):
-    """Test datalaoder.
-
-    If using CUDA, num_workers should be set to 1 and pin_memory to True.
-
-    Args:
-        data_dir: path directory to the dataset.
-        batch_size: how many samples per batch to load.
-        num_workers: number of subprocesses to use when loading the dataset.
-        pin_memory: whether to copy tensors into CUDA pinned memory. Set it to
-            True if using GPU.
-    """
-    # define transforms
-    normalize = transforms.Normalize((0.1307,), (0.3081,))
+def get_test_loader(data_dir, batch_size, num_workers=4, pin_memory=False, dataset_name="mnist"):
+    """Test dataloader."""
+    normalize = transforms.Normalize((0.5,), (0.5,))
     trans = transforms.Compose([transforms.ToTensor(), normalize])
 
-    # load dataset
-    dataset = datasets.MNIST(data_dir, train=False, download=True, transform=trans)
+    if dataset_name == "mnist":
+        dataset = datasets.MNIST(data_dir, train=False, download=True, transform=trans)
+    elif dataset_name == "affnist":
+        dataset = AffNIST(os.path.join(data_dir, "affNIST", "test_batches"), transform=trans)
+    else:
+        raise ValueError(f"Unknown dataset: {dataset_name}")
 
     data_loader = torch.utils.data.DataLoader(
         dataset,
