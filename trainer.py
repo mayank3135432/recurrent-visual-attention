@@ -221,8 +221,10 @@ class Trainer:
                 x, y = x.to(self.device), y.to(self.device)
 
                 plot = False
+                #print("meh do not plot")
                 if (epoch % self.plot_freq == 0) and (i == 0):
                     plot = True
+                    
 
                 # initialize location vector and hidden state
                 self.batch_size = x.shape[0]
@@ -248,7 +250,7 @@ class Trainer:
                 # last iteration
                 h_t, l_t, b_t, log_probas, p = self.model(x, l_t, h_t, last=True)
                 log_pi.append(p)
-                baselines.append(b_t)
+                baselines.append(b_t) # applying baseline
                 locs.append(l_t[0:9])
 
                 # convert list to tensors and reshape
@@ -307,6 +309,9 @@ class Trainer:
                     )
                     pickle.dump(
                         locs, open(self.plot_dir + "l_{}.p".format(epoch + 1), "wb")
+                    )
+                    print("plotted it in {}".format(
+                        self.plot_dir + "g_{}.p".format(epoch+1))
                     )
 
                 # log to tensorboard

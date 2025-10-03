@@ -4,9 +4,7 @@ MNIST/
 logs/
 ckpt/
 .DS_Store
-data/affNIST
-data/affNIST.zip
-# AffNIST dataset - https://www.cs.toronto.edu/~tijmen/affNIST/32x/transformed/
+ckpt.bak/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -34,6 +32,8 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+docs/.*
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
