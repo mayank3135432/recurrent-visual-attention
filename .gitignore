@@ -5,6 +5,7 @@ data/raw/
 logs/
 ckpt/
 .DS_Store
+ckpt.bak/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
