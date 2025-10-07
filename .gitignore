@@ -2,10 +2,11 @@
 *.mp4
 data/processed/
 data/raw/
-logs/
-ckpt/
+logs*/
+ckpt*/
 .DS_Store
 ckpt.bak/
+mnist/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
