@@ -23,11 +23,11 @@ def main(config):
         data_loader = get_train_valid_loader(
             config.data_dir, config.batch_size,
             config.random_seed, config.valid_size,
-            config.shuffle, config.show_sample, **kwargs
+            config.shuffle, config.show_sample, config.canvas_size, **kwargs
         )
     else:
         data_loader = get_test_loader(
-            config.data_dir, config.batch_size, **kwargs
+            config.data_dir, config.batch_size, config.canvas_size, **kwargs
         )
 
     # instantiate trainer

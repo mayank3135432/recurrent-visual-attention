@@ -82,9 +82,9 @@ misc_arg.add_argument('--best', type=str2bool, default=True,
                       help='Load best model or most recent for testing')
 misc_arg.add_argument('--random_seed', type=int, default=1,
                       help='Seed to ensure reproducibility')
-misc_arg.add_argument('--data_dir', type=str, default='./data',
+misc_arg.add_argument('--data_dir', type=str, default='./data/',
                       help='Directory in which data is stored')
-misc_arg.add_argument('--ckpt_dir', type=str, default='./ckpt',
+misc_arg.add_argument('--ckpt_dir', type=str, default='./ckpt/',
                       help='Directory in which to save model checkpoints')
 misc_arg.add_argument('--logs_dir', type=str, default='./logs/',
                       help='Directory in which Tensorboard logs wil be stored')
@@ -96,6 +96,8 @@ misc_arg.add_argument('--print_freq', type=int, default=10,
                       help='How frequently to print training details')
 misc_arg.add_argument('--plot_freq', type=int, default=1,
                       help='How frequently to plot glimpses')
+misc_arg.add_argument('--canvas_size', type=int, default=50,
+                      help='Width and height of input image')
 
 
 def get_config():

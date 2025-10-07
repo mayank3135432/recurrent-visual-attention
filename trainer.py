@@ -81,9 +81,10 @@ class Trainer(object):
         self.resume = config.resume
         self.print_freq = config.print_freq
         self.plot_freq = config.plot_freq
-        self.model_name = 'ram_{}_{}x{}_{}'.format(
+        self.model_name = 'ram_{}_{}x{}_{}_{}'.format(
             config.num_glimpses, config.patch_size,
-            config.patch_size, config.glimpse_scale
+            config.patch_size, config.glimpse_scale,
+            config.canvas_size
         )
 
         self.plot_dir = './plots/' + self.model_name + '/'
@@ -326,9 +327,7 @@ class Trainer(object):
                             "wb"
                         )
                     )
-                    print("plotted it in {}".format(
-                        self.plot_dir + "g_{}.p".format(epoch+1))
-                    )
+                    #print("plotted it in {}".format(self.plot_dir + "g_{}.p".format(epoch+1)))
 
                 # log to tensorboard
                 if self.use_tensorboard:

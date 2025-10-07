@@ -8,7 +8,7 @@ from torch.utils.data.sampler import SubsetRandomSampler
 from torch.utils.data import Dataset
 import os
 
-
+size=100
 class CanvasMNIST(Dataset):
     def __init__(self, data_path, train=True, transform=None, seed=42):
         """
@@ -55,8 +55,10 @@ def get_train_valid_loader(data_dir,
                            valid_size=0.1,
                            shuffle=True,
                            show_sample=False,
+                           size=50,
                            num_workers=4,
-                           pin_memory=False):
+                           pin_memory=False
+                           ):
     """
     Utility function for loading and returning train and valid
     multi-process iterators over the MNIST 50x50 dataset.
@@ -90,7 +92,7 @@ def get_train_valid_loader(data_dir,
     ])
 
     # Load the new dataset using the custom class
-    dataset_path = os.path.join(data_dir, 'mnist_50x50.npz')
+    dataset_path = os.path.join(data_dir, f'mnist_{size}x{size}.npz')
     dataset = CanvasMNIST(dataset_path,train=True, transform=trans)
 
     num_train = len(dataset)
@@ -136,8 +138,10 @@ def get_train_valid_loader(data_dir,
 
 def get_test_loader(data_dir,
                     batch_size,
+                    size=50,
                     num_workers=4,
-                    pin_memory=False):
+                    pin_memory=False
+                    ):
     """
     Utility function for loading and returning a multi-process
     test iterator over the MNIST 50x50 dataset.
@@ -160,9 +164,9 @@ def get_test_loader(data_dir,
         transforms.ToTensor(), normalize,
     ])
 
-    # load dataset using the custom Mnist50x50 class
-    print("______!!!!!!Wow so kstm!!!!!!______")
-    dataset_path = os.path.join(data_dir, 'mnist_50x50.npz')
+    
+    #print("______!!!!!!Wow so kstm!!!!!!______")
+    dataset_path = os.path.join(data_dir, f'mnist_{size}x{size}.npz')
     dataset = CanvasMNIST(dataset_path,train=False, transform=trans)
 
     data_loader = torch.utils.data.DataLoader(
